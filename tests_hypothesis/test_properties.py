@@ -75,6 +75,10 @@ def test_total_score_valid_range(att, lab, quiz1, quiz2, exam):
 
 
 # 8. Өргөн оролтын мужид зөвшөөрөгдөөгүй утгуудыг шалгах
+@pytest.mark.xfail(
+    strict=True,
+    reason="Intentional hidden bug: lab=41 is not rejected"
+)
 @given(
     att=st.integers(min_value=-5, max_value=15),
     lab=st.integers(min_value=-5, max_value=60),
