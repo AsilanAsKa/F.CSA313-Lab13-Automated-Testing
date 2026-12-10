@@ -6,3 +6,6 @@ __pycache__/
 htmlcov/
 *.pyc
 
+
+coverage.json
+pynguin-report/

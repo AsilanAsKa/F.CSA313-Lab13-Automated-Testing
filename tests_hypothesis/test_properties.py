@@ -74,14 +74,38 @@ def test_total_score_valid_range(att, lab, quiz1, quiz2, exam):
     assert 0 <= result <= 100
 
 
-# 8. Лабораторийн оноо 40-өөс их бол ValueError үүсэх
+# 8. Өргөн оролтын мужид зөвшөөрөгдөөгүй утгуудыг шалгах
 @given(
-    att=st.integers(0, 10),
-    lab=st.integers(41, 50),
-    quiz1=st.integers(0, 10),
-    quiz2=st.integers(0, 10),
-    exam=st.integers(0, 30)
+    att=st.integers(min_value=-5, max_value=15),
+    lab=st.integers(min_value=-5, max_value=60),
+    quiz1=st.integers(min_value=-5, max_value=15),
+    quiz2=st.integers(min_value=-5, max_value=15),
+    exam=st.integers(min_value=-5, max_value=35)
 )
-def test_total_score_rejects_lab_above_40(att, lab, quiz1, quiz2, exam):
-    with pytest.raises(ValueError):
-        total_score(att, lab, quiz1, quiz2, exam)
+def test_total_score_rejects_invalid_inputs(att, lab, quiz1, quiz2, exam):
+    valid = (
+        0 <= att <= 10
+        and 0 <= lab <= 40
+        and 0 <= quiz1 <= 10
+        and 0 <= quiz2 <= 10
+        and 0 <= exam <= 30
+    )
+
+    if valid:
+        result = total_score(att, lab, quiz1, quiz2, exam)
+        assert result == att + lab + quiz1 + quiz2 + exam
+    else:
+        with pytest.raises(ValueError):
+            total_score(att, lab, quiz1, quiz2, exam)
+
+# 9. GPA нь жагсаалтын дарааллаас хамаарахгүй (Metamorphic property)
+@given(
+    scores=st.lists(
+        st.floats(min_value=0, max_value=100,
+                  allow_nan=False, allow_infinity=False),
+        min_size=1,
+        max_size=20
+    )
+)
+def test_gpa_order_independent(scores):
+    assert gpa(scores) == gpa(list(reversed(scores)))
